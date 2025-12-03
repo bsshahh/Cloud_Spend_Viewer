@@ -1,0 +1,98 @@
+[
+  {
+    "date": "2025-01-01",
+    "cloud_provider": "AWS",
+    "service": "EC2",
+    "team": "Web",
+    "env": "prod",
+    "cost_usd": 252.52
+  },
+  {
+    "date": "2025-01-01",
+    "cloud_provider": "GCP",
+    "service": "BigQuery",
+    "team": "Data",
+    "env": "staging",
+    "cost_usd": 456.78
+  },
+  {
+    "date": "2025-02-01",
+    "cloud_provider": "GCP",
+    "service": "RDS",
+    "team": "Web",
+    "env": "prod",
+    "cost_usd": 155.90
+  },
+  {
+    "date": "2025-03-01",
+    "cloud_provider": "GCP",
+    "service": "BigQuery",
+    "team": "Data",
+    "env": "staging",
+    "cost_usd": 400.70
+  },
+  {
+    "date": "2025-02-15",
+    "cloud_provider": "AWS",
+    "service": "S3",
+    "team": "Core",
+    "env": "prod",
+    "cost_usd": 89.40
+  },
+  {
+    "date": "2025-03-10",
+    "cloud_provider": "AWS",
+    "service": "Lambda",
+    "team": "Data",
+    "env": "dev",
+    "cost_usd": 34.22
+  },
+  {
+    "date": "2025-03-20",
+    "cloud_provider": "GCP",
+    "service": "Compute Engine",
+    "team": "Web",
+    "env": "staging",
+    "cost_usd": 310.15
+  },
+  {
+    "date": "2025-04-01",
+    "cloud_provider": "AWS",
+    "service": "RDS",
+    "team": "Core",
+    "env": "prod",
+    "cost_usd": 198.67
+  },
+  {
+    "date": "2025-04-05",
+    "cloud_provider": "GCP",
+    "service": "Storage",
+    "team": "Data",
+    "env": "dev",
+    "cost_usd": 72.88
+  },
+  {
+    "date": "2025-04-12",
+    "cloud_provider": "AWS",
+    "service": "CloudFront",
+    "team": "Web",
+    "env": "prod",
+    "cost_usd": 142.50
+  },
+  {
+    "date": "2025-04-12",
+    "cloud_provider": "AWS",
+    "service": "CloudFront",
+    "team": "Web",
+    "env": "prod",
+    "cost_usd": 150.50
+  },
+  {
+    "date": "2025-04-1",
+    "cloud_provider": "AWS",
+    "service": "CloudFront",
+    "team": "Web",
+    "env": "prod",
+    "cost_usd": 10.50
+  }
+]
