@@ -3,7 +3,11 @@ import { loadSpendData } from "../utils/loadData.utils.js";
 export const getSpendData = (req, res) => {
   let data = loadSpendData();
   
-  const { cloud, team, env, month, sort, order = "desc", page = 1, limit = 10 } = req.query;
+  const { 
+    cloud, team, env, month, sort, order = "desc", 
+    page = 1, limit = 10, 
+    getAll = false  // Add this flag
+  } = req.query;
 
   // Filtering
   if (cloud && cloud !== "All") data = data.filter(i => i.cloud_provider === cloud);
@@ -15,15 +19,32 @@ export const getSpendData = (req, res) => {
   if (sort) {
     data.sort((a, b) => {
       const direction = order === "asc" ? 1 : -1;
-
       if (sort === "cost_usd") return direction * (a.cost_usd - b.cost_usd);
       if (sort === "date") return direction * (new Date(a.date) - new Date(b.date));
-
       return direction * String(a[sort]).localeCompare(String(b[sort]));
     });
   }
 
-  // Pagination
+  // Summary section (using ALL filtered data)
+  const totalSpend = data.reduce((sum, item) => sum + item.cost_usd, 0);
+  const spendByCloud = data.reduce((acc, item) => {
+    acc[item.cloud_provider] = (acc[item.cloud_provider] || 0) + item.cost_usd;
+    return acc;
+  }, {});
+
+  // If getAll flag is true, return all data
+  if (getAll === "true") {
+    return res.json({
+      summary: {
+        total_spend: totalSpend.toFixed(2),
+        spend_by_cloud: spendByCloud
+      },
+      records: data.length,
+      data: data 
+    });
+  }
+
+  // Otherwise, return paginated data
   const pageNum = parseInt(page);
   const limitNum = parseInt(limit);
   const startIndex = (pageNum - 1) * limitNum;
@@ -31,14 +52,6 @@ export const getSpendData = (req, res) => {
   
   const paginatedData = data.slice(startIndex, endIndex);
   const totalPages = Math.ceil(data.length / limitNum);
-
-  // Summary section
-  const totalSpend = data.reduce((sum, item) => sum + item.cost_usd, 0);
-
-  const spendByCloud = data.reduce((acc, item) => {
-    acc[item.cloud_provider] = (acc[item.cloud_provider] || 0) + item.cost_usd;
-    return acc;
-  }, {});
 
   res.json({
     summary: {

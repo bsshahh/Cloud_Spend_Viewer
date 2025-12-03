@@ -7,14 +7,14 @@ import SpendChart from "../components/SpendChart";
 import SpendDetails from "../components/SpendDetails";
 
 const Dashboard = () => {
-  const [data, setData] = useState([]);
+  const [tableData, setTableData] = useState([]);  // For table (paginated)
+  const [chartData, setChartData] = useState([]);  // For chart (all data)
   const [summary, setSummary] = useState({});
   const [loading, setLoading] = useState(true);
   const [records, setRecords] = useState(0);
   const [selectedRow, setSelectedRow] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [chartDimension, setChartDimension] = useState("month");
-
+  
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 1,
@@ -36,30 +36,47 @@ const Dashboard = () => {
     setPagination((prev) => ({ ...prev, currentPage: 1 }));
   };
 
-  const fetchData = () => {
-    setLoading(true);
-    fetchSpendData(
+  // Fetch ALL data for chart and summary
+  const fetchChartData = () => {
+    return fetchSpendData(filters, 1, 100, null, "desc", true);
+  };
+
+  // Fetch paginated data for table
+  const fetchTableData = () => {
+    return fetchSpendData(
       filters,
       pagination.currentPage,
       pagination.pageSize,
       pagination.sort,
-      pagination.order
-    )
-      .then((res) => {
-        setSummary(res.summary);
-        setData(res.data); // This is paginated data
-        setRecords(res.records || res.pagination?.totalRecords);
+      pagination.order,
+      false
+    );
+  };
 
-        // Update pagination info from backend
-        if (res.pagination) {
+  const loadAllData = () => {
+    setLoading(true);
+    
+    // Fetch both sets of data in parallel
+    Promise.all([fetchChartData(), fetchTableData()])
+      .then(([chartResponse, tableResponse]) => {
+        // Set chart data (all data)
+        setChartData(chartResponse.data);
+        setSummary(chartResponse.summary);
+        setRecords(chartResponse.records);
+        
+        // Set table data (paginated)
+        setTableData(tableResponse.data);
+        
+        // Update pagination info
+        if (tableResponse.pagination) {
           setPagination((prev) => ({
             ...prev,
-            totalPages: res.pagination.totalPages,
-            totalRecords: res.pagination.totalRecords,
-            pageSize: res.pagination.pageSize,
+            totalPages: tableResponse.pagination.totalPages,
+            totalRecords: tableResponse.pagination.totalRecords,
+            pageSize: tableResponse.pagination.pageSize,
           }));
         }
-
+        
         setLoading(false);
       })
       .catch((error) => {
@@ -69,7 +86,7 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    fetchData();
+    loadAllData();
   }, [
     filters,
     pagination.currentPage,
@@ -87,17 +104,16 @@ const Dashboard = () => {
     setPagination((prev) => ({
       ...prev,
       pageSize: itemsPerPage,
-      currentPage: 1, // Reset to first page
+      currentPage: 1,
     }));
   };
 
-  // Add sorting handler
   const handleSortChange = (sortKey, sortOrder) => {
     setPagination((prev) => ({
       ...prev,
       sort: sortKey,
       order: sortOrder,
-      currentPage: 1, // Reset to first page when sorting
+      currentPage: 1,
     }));
   };
 
@@ -158,7 +174,7 @@ const Dashboard = () => {
               <div>
                 <p className="text-sm text-gray-500 font-medium">Data Points</p>
                 <p className="text-2xl font-bold text-gray-800">
-                  {data.length}
+                  {chartData.length}
                 </p>
               </div>
             </div>
@@ -177,9 +193,9 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Chart Section */}
+        {/* Chart Section - Pass ALL data */}
         <div className="mb-8">
-          <SpendChart data={data} dimension={chartDimension} />
+          <SpendChart data={chartData} />
         </div>
 
         {/* Filters Section */}
@@ -234,15 +250,19 @@ const Dashboard = () => {
                   </div>
                 </div>
               </div>
-              <Summary summary={summary} records={records} data={data} />
+              
+              {/* Summary - Pass ALL data */}
+              <Summary summary={summary} records={records} data={chartData} />
+              
+              {/* Table - Pass paginated data */}
               <SpendTable
-                data={data}
+                data={tableData}
                 onRowClick={handleRowClick}
                 paginationInfo={pagination}
                 onPageChange={handlePageChange}
                 onItemsPerPageChange={handleItemsPerPageChange}
                 onSortChange={handleSortChange}
-              />{" "}
+              />
             </>
           )}
         </div>
