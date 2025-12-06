@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect } from "react";
 import Pagination from "./Pagination";
 
 const SpendTable = ({ data, onRowClick, paginationInfo, 
@@ -6,10 +6,16 @@ const SpendTable = ({ data, onRowClick, paginationInfo,
   onItemsPerPageChange,
   onSortChange  }) => {
   const [sortConfig, setSortConfig] = useState({
-    key: "date",
-    direction: "desc",
+    key: paginationInfo.sort||"date",
+    direction: paginationInfo.order||"asc",
   });
   
+  useEffect(() => {
+    setSortConfig({
+      key: paginationInfo.sort || "date",
+      direction: paginationInfo.order || "desc",
+    });
+  }, [paginationInfo.sort, paginationInfo.order]);
 
   const currentData = data;
 
@@ -129,16 +135,6 @@ const SpendTable = ({ data, onRowClick, paginationInfo,
     return "text-green-600 bg-green-50 px-2 py-1 rounded-lg";
   };
 
-  // Pagination handlers
-  const handlePageChange = (page) => {
-    setCurrentPage(Math.max(1, Math.min(page, totalPages)));
-  };
-
-  const handleItemsPerPageChange = (value) => {
-    setItemsPerPage(value);
-    setCurrentPage(1); // Reset to first page
-  };
-
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full">
@@ -223,7 +219,7 @@ const SpendTable = ({ data, onRowClick, paginationInfo,
               </td>
             </tr>
           ) : (
-            currentData.map((row, i) => (
+            sortedData.map((row, i) => (
               <tr
                 key={i}
                 onClick={() => onRowClick && onRowClick(row)}
@@ -336,11 +332,17 @@ const SpendTable = ({ data, onRowClick, paginationInfo,
             {/* Sorting info */}
             <div className="flex justify-center">
               <div className="text-sm text-gray-600 bg-white px-4 py-2 rounded-lg border border-gray-200 shadow-sm">
-                Sorted by:{" "}
-                <span className="font-bold text-blue-700">
-                  {sortConfig.key.replace("_", " ")} (
-                  {sortConfig.direction.toUpperCase()})
-                </span>
+               {sortConfig.key ? (
+                  <>
+                    Sorted by:{" "}
+                    <span className="font-bold text-blue-700">
+                      {sortConfig.key.replace("_", " ")} (
+                      {sortConfig.direction.toUpperCase()})
+                    </span>
+                  </>
+                ) : (
+                  "Not sorted"
+                )}
               </div>
             </div>
           </div>

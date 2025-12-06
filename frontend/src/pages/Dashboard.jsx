@@ -20,7 +20,7 @@ const Dashboard = () => {
     totalPages: 1,
     pageSize: 10,
     totalRecords: 0,
-    sort: null,
+    sort: "date",
     order: "desc",
   });
 

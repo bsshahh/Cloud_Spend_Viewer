@@ -1,6 +1,6 @@
 # 📊 Cloud Spend Dashboard
 
-A full-stack application to track, filter, search, and sort cloud spending data across services like AWS, Azure, and GCP.
+A full-stack application to track, filter, search, and sort cloud spending data across services like AWS and GCP.
 
 ---
 
